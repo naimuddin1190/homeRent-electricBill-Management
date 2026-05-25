@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rent & Electric Bill Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #161b27;
+    --bg3: #1e2535;
+    --card: #1a2030;
+    --card-hover: #1f2840;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8b92a8;
+    --text3: #555e78;
+    --accent: #4f8dff;
+    --accent2: #3a6fe0;
+    --accent-bg: rgba(79,141,255,0.1);
+    --green: #22c77a;
+    --green-bg: rgba(34,199,122,0.1);
+    --red: #ff5370;
+    --red-bg: rgba(255,83,112,0.1);
+    --amber: #ffb547;
+    --amber-bg: rgba(255,181,71,0.1);
+    --teal: #0dd9d6;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --font: 'Sora', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  [data-theme="light"] {
+    --bg: #f0f2f8;
+    --bg2: #e8eaf2;
+    --bg3: #dde0ec;
+    --card: #ffffff;
+    --card-hover: #f7f8ff;
+    --border: rgba(0,0,0,0.06);
+    --border2: rgba(0,0,0,0.12);
+    --text: #1a1d2e;
+    --text2: #555e7a;
+    --text3: #9099b8;
+    --accent: #3a6fe0;
+    --accent2: #2a5cc8;
+    --accent-bg: rgba(58,111,224,0.08);
+    --green: #1aab68;
+    --green-bg: rgba(26,171,104,0.08);
+    --red: #e03555;
+    --red-bg: rgba(224,53,85,0.08);
+    --amber: #d4861a;
+    --amber-bg: rgba(212,134,26,0.08);
+    --teal: #0aafad;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+    backdrop-filter: blur(12px);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 600; font-size: 16px; color: var(--text);
+  }
+  .nav-brand-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent-bg); border: 1px solid rgba(79,141,255,0.2);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .nav-brand span { color: var(--accent); }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .btn-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--text2); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .btn-icon:hover { border-color: var(--border2); color: var(--text); background: var(--card-hover); }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  /* SETTINGS BAR */
+  .settings-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .settings-bar label { font-size: 12px; color: var(--text2); font-weight: 500; letter-spacing: 0.04em; }
+  .settings-group { display: flex; align-items: center; gap: 8px; }
+  .settings-input {
+    background: var(--bg2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+    padding: 6px 10px; border-radius: var(--radius-sm); width: 100px;
+    outline: none; transition: border 0.2s;
+  }
+  .settings-input:focus { border-color: var(--accent); }
+  .settings-divider { width: 1px; height: 28px; background: var(--border); }
+  .month-select {
+    background: var(--bg2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font); font-size: 13px;
+    padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer;
+    outline: none; transition: border 0.2s;
+  }
+  .month-select:focus { border-color: var(--accent); }
+
+  /* SUMMARY CARDS */
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .summary-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px;
+    transition: all 0.2s;
+  }
+  .summary-card:hover { border-color: var(--border2); }
+  .summary-card .s-label { font-size: 11px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+  .summary-card .s-val { font-size: 24px; font-weight: 600; color: var(--text); font-family: var(--mono); line-height: 1; }
+  .summary-card .s-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .summary-card.accent-card { border-color: rgba(79,141,255,0.2); background: linear-gradient(135deg, var(--card), rgba(79,141,255,0.04)); }
+  .summary-card.green-card { border-color: rgba(34,199,122,0.2); }
+  .summary-card.amber-card { border-color: rgba(255,181,71,0.2); }
+
+  /* ACTION BAR */
+  .action-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+  }
+  .action-bar h2 { font-size: 14px; font-weight: 600; color: var(--text2); letter-spacing: 0.04em; }
+  .action-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--card); color: var(--text2); font-family: var(--font);
+    font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--border2); color: var(--text); background: var(--card-hover); }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+  .btn.primary:hover { background: var(--accent2); }
+  .btn.success { background: var(--green-bg); border-color: rgba(34,199,122,0.25); color: var(--green); }
+  .btn.success:hover { background: rgba(34,199,122,0.2); }
+  .btn.danger { background: var(--red-bg); border-color: rgba(255,83,112,0.25); color: var(--red); }
+  .btn.danger:hover { background: rgba(255,83,112,0.2); }
+  .btn-icon-sm { font-size: 15px; }
+
+  /* ROOMS GRID */
+  .rooms-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  /* ROOM CARD */
+  .room-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: all 0.25s; position: relative;
+  }
+  .room-card:hover { border-color: var(--border2); box-shadow: var(--shadow); }
+  .room-card.paid { border-left: 3px solid var(--green); }
+  .room-card.due { border-left: 3px solid var(--red); }
+
+  .room-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px 12px; border-bottom: 1px solid var(--border);
+  }
+  .room-num-wrap { display: flex; align-items: center; gap: 10px; }
+  .room-badge {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--accent-bg); border: 1px solid rgba(79,141,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--accent); font-family: var(--mono);
+  }
+  .room-name-input {
+    background: transparent; border: none; outline: none;
+    font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--text);
+    width: 140px; cursor: text;
+  }
+  .room-name-input::placeholder { color: var(--text3); }
+  .room-header-actions { display: flex; gap: 6px; align-items: center; }
+
+  /* STATUS BADGE */
+  .status-badge {
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.04em; border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .status-badge.paid { background: var(--green-bg); color: var(--green); border-color: rgba(34,199,122,0.2); }
+  .status-badge.due { background: var(--red-bg); color: var(--red); border-color: rgba(255,83,112,0.2); }
+  .status-badge.none { background: var(--bg2); color: var(--text3); }
+
+  /* ROOM BODY */
+  .room-body { padding: 16px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-label { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.04em; }
+  .field-input {
+    background: var(--bg2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+    padding: 8px 10px; border-radius: var(--radius-sm); width: 100%;
+    outline: none; transition: border 0.2s;
+  }
+  .field-input:focus { border-color: var(--accent); background: var(--bg3); }
+  .field-input::placeholder { color: var(--text3); }
+
+  /* RESULT ROW */
+  .result-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .result-item { text-align: center; }
+  .result-label { font-size: 10px; color: var(--text3); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; }
+  .result-val { font-size: 15px; font-weight: 600; font-family: var(--mono); }
+  .result-val.units { color: var(--teal); }
+  .result-val.elec { color: var(--amber); }
+  .result-val.total { color: var(--accent); }
+
+  /* SERVICE CHARGE */
+  .service-row { margin-top: 10px; }
+
+  /* DELETE ROOM BTN */
+  .btn-delete {
+    width: 26px; height: 26px; border-radius: 6px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text3); cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .btn-delete:hover { background: var(--red-bg); border-color: rgba(255,83,112,0.2); color: var(--red); }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 32px 24px;
+    color: var(--text3); font-size: 12px; border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* TOAST */
+  .toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--card); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+    padding: 12px 16px; font-size: 13px; color: var(--text);
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px;
+    animation: slideIn 0.3s ease; max-width: 280px;
+  }
+  .toast.success { border-color: rgba(34,199,122,0.25); }
+  .toast.error { border-color: rgba(255,83,112,0.25); }
+  @keyframes slideIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+  /* PRINT */
+  @media print {
+    nav, .settings-bar, .action-bar, .btn-delete, .room-header-actions { display: none !important; }
+    body { background: #fff; color: #000; }
+    .room-card { break-inside: avoid; border: 1px solid #ccc; }
+    .container { padding: 0; }
+    .rooms-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .rooms-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    nav { padding: 0 16px; }
+    .container { padding: 16px; }
+    .settings-bar { gap: 10px; }
+  }
+
+  /* MODAL */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6); align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 28px; width: 90%; max-width: 440px;
+    box-shadow: var(--shadow);
+  }
+  .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* HISTORY TABLE */
+  .history-table { width: 100%; font-size: 12px; border-collapse: collapse; margin-top: 12px; }
+  .history-table th { color: var(--text3); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); font-weight: 500; }
+  .history-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); color: var(--text2); font-family: var(--mono); }
+  .history-table tr:last-child td { border-bottom: none; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body data-theme="dark">
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-brand-icon">🏠</div>
+    <div>Rent<span>Calc</span></div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-icon" id="themeToggle" title="Toggle theme">🌙</button>
+    <button class="btn-icon" id="clearAllBtn" title="Clear all data">🗑️</button>
+    <button class="btn-icon" id="printBtn" title="Print results">🖨️</button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- SETTINGS BAR -->
+  <div class="settings-bar">
+    <div class="settings-group">
+      <label>MONTH</label>
+      <select class="month-select" id="monthSelect">
+        <option>January 2025</option><option>February 2025</option><option>March 2025</option>
+        <option>April 2025</option><option>May 2025</option><option>June 2025</option>
+        <option>July 2025</option><option>August 2025</option><option>September 2025</option>
+        <option>October 2025</option><option>November 2025</option><option>December 2025</option>
+        <option>January 2026</option><option>February 2026</option><option>March 2026</option>
+        <option>April 2026</option><option selected>May 2026</option><option>June 2026</option>
+      </select>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="settings-group">
+      <label>RATE (৳/unit)</label>
+      <input type="number" class="settings-input" id="unitRate" value="9" min="1" step="0.01" placeholder="e.g. 9">
+    </div>
+    <div class="settings-divider"></div>
+    <div class="settings-group">
+      <label>SERVICE CHARGE (৳)</label>
+      <input type="number" class="settings-input" id="globalService" value="0" min="0" placeholder="0">
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+    <div class="summary-card accent-card">
+      <div class="s-label">Total Collection</div>
+      <div class="s-val" id="sumTotal">৳0</div>
+      <div class="s-sub" id="sumRooms">0 rooms</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-label">Total Rent</div>
+      <div class="s-val" id="sumRent">৳0</div>
+      <div class="s-sub">this month</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-label">Total Electric</div>
+      <div class="s-val" id="sumElec">৳0</div>
+      <div class="s-sub" id="sumUnits">0 units used</div>
+    </div>
+    <div class="summary-card green-card">
+      <div class="s-label">Paid Rooms</div>
+      <div class="s-val" id="sumPaid" style="color:var(--green)">0</div>
+      <div class="s-sub" id="sumPaidAmt">৳0 collected</div>
+    </div>
+    <div class="summary-card amber-card">
+      <div class="s-label">Due Rooms</div>
+      <div class="s-val" id="sumDue" style="color:var(--red)">0</div>
+      <div class="s-sub" id="sumDueAmt">৳0 pending</div>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="action-bar">
+    <h2>ROOMS</h2>
+    <div class="action-group">
+      <button class="btn success" id="calcAllBtn">⚡ Calculate All</button>
+      <button class="btn primary" id="addRoomBtn">+ Add Room</button>
+      <button class="btn" id="exportBtn">📄 Export PDF</button>
+    </div>
+  </div>
+
+  <!-- ROOMS GRID -->
+  <div class="rooms-grid" id="roomsGrid"></div>
+
+</div>
+
+<footer>
+  Built with ❤️ — <strong>Rent & Electric Calculator</strong> by Naim &nbsp;|&nbsp;
+  <a href="https://www.facebook.com/profile.php?id=100082555653933" target="_blank">Facebook</a> &nbsp;|&nbsp;
+  <a href="https://www.instagram.com/mozumder_naim/" target="_blank">Instagram</a>
+</footer>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- CLEAR CONFIRM MODAL -->
+<div class="modal-bg" id="clearModal">
+  <div class="modal">
+    <h3>🗑️ Clear All Data?</h3>
+    <p style="font-size:14px; color:var(--text2); line-height:1.6;">This will remove all room data, names, and bills. This cannot be undone.</p>
+    <div class="modal-footer">
+      <button class="btn" id="clearCancel">Cancel</button>
+      <button class="btn danger" id="clearConfirm">Yes, Clear All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────
+const STORAGE_KEY = 'rentcalc_v2';
+
+function defaultRoom(i) {
+  return {
+    id: Date.now() + i,
+    name: `Room ${i + 1}`,
+    rent: '',
+    prevUnit: '',
+    currUnit: '',
+    service: '',
+    status: 'none', // paid | due | none
+    history: []
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return {
+    rooms: Array.from({length: 8}, (_, i) => defaultRoom(i)),
+    rate: 9,
+    serviceGlobal: 0,
+    month: 'May 2026',
+    theme: 'dark'
+  };
+}
+
+let state = loadState();
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+// ── DOM REFS ───────────────────────────────────────────────────
+const grid = document.getElementById('roomsGrid');
+const rateInput = document.getElementById('unitRate');
+const serviceInput = document.getElementById('globalService');
+const monthSelect = document.getElementById('monthSelect');
+const themeBtn = document.getElementById('themeToggle');
+
+// Sync settings from state
+rateInput.value = state.rate;
+serviceInput.value = state.serviceGlobal;
+if (state.month) {
+  const opts = Array.from(monthSelect.options);
+  const found = opts.find(o => o.value === state.month || o.text === state.month);
+  if (found) monthSelect.value = found.value;
+}
+document.body.setAttribute('data-theme', state.theme || 'dark');
+themeBtn.textContent = (state.theme === 'light') ? '🌙' : '☀️';
+
+// ── RENDER ─────────────────────────────────────────────────────
+function renderRooms() {
+  grid.innerHTML = '';
+  state.rooms.forEach((room, idx) => {
+    const card = document.createElement('div');
+    card.className = `room-card${room.status === 'paid' ? ' paid' : room.status === 'due' ? ' due' : ''}`;
+    card.dataset.id = room.id;
+
+    const units = calcUnits(room);
+    const elecBill = calcElec(room);
+    const total = calcTotal(room);
+
+    card.innerHTML = `
+      <div class="room-header">
+        <div class="room-num-wrap">
+          <div class="room-badge">${String(idx+1).padStart(2,'0')}</div>
+          <input class="room-name-input" value="${escHtml(room.name)}" placeholder="Room name" data-field="name" data-id="${room.id}">
+        </div>
+        <div class="room-header-actions">
+          <span class="status-badge ${room.status}" data-id="${room.id}" title="Click to cycle status">
+            ${room.status === 'paid' ? '✓ PAID' : room.status === 'due' ? '! DUE' : '— NONE'}
+          </span>
+          <button class="btn-delete" data-del="${room.id}" title="Delete room">✕</button>
+        </div>
+      </div>
+      <div class="room-body">
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">HOME RENT (৳)</div>
+            <input type="number" class="field-input" placeholder="e.g. 5000" value="${room.rent}" data-field="rent" data-id="${room.id}" min="0">
+          </div>
+          <div class="field-group">
+            <div class="field-label">SERVICE / GAS (৳)</div>
+            <input type="number" class="field-input" placeholder="0" value="${room.service}" data-field="service" data-id="${room.id}" min="0">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">PREV MONTH UNIT</div>
+            <input type="number" class="field-input" placeholder="e.g. 210" value="${room.prevUnit}" data-field="prevUnit" data-id="${room.id}" min="0">
+          </div>
+          <div class="field-group">
+            <div class="field-label">CURR MONTH UNIT</div>
+            <input type="number" class="field-input" placeholder="e.g. 248" value="${room.currUnit}" data-field="currUnit" data-id="${room.id}" min="0">
+          </div>
+        </div>
+        <div class="result-row">
+          <div class="result-item">
+            <div class="result-label">Units Used</div>
+            <div class="result-val units" id="r-units-${room.id}">${units !== null ? units : '—'}</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Electric (৳)</div>
+            <div class="result-val elec" id="r-elec-${room.id}">${elecBill !== null ? fmt(elecBill) : '—'}</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">Total (৳)</div>
+            <div class="result-val total" id="r-total-${room.id}">${total !== null ? fmt(total) : '—'}</div>
+          </div>
+        </div>
+        ${room.history && room.history.length > 0 ? renderHistory(room) : ''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  updateSummary();
+}
+
+function renderHistory(room) {
+  const last3 = room.history.slice(-3).reverse();
+  return `
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+      <div class="field-label" style="margin-bottom:6px;">HISTORY</div>
+      <table class="history-table">
+        <tr><th>Month</th><th>Units</th><th>Electric</th><th>Total</th></tr>
+        ${last3.map(h => `<tr>
+          <td style="color:var(--text2)">${h.month}</td>
+          <td>${h.units}</td>
+          <td>${fmt(h.elec)}</td>
+          <td style="color:var(--accent)">${fmt(h.total)}</td>
+        </tr>`).join('')}
+      </table>
+    </div>`;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmt(n) { return '৳' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 0, maximumFractionDigits: 2}); }
+
+function calcUnits(room) {
+  const p = parseFloat(room.prevUnit), c = parseFloat(room.currUnit);
+  if (isNaN(p) || isNaN(c)) return null;
+  return Math.max(0, c - p);
+}
+function calcElec(room) {
+  const u = calcUnits(room);
+  if (u === null) return null;
+  return u * parseFloat(state.rate || 9);
+}
+function calcTotal(room) {
+  const e = calcElec(room);
+  const rent = parseFloat(room.rent) || 0;
+  const svc = parseFloat(room.service) || 0;
+  const globalSvc = parseFloat(state.serviceGlobal) || 0;
+  if (e === null && rent === 0) return null;
+  return rent + (e || 0) + svc + globalSvc;
+}
+
+function updateSummary() {
+  let totalRent = 0, totalElec = 0, totalAll = 0, totalUnits = 0;
+  let paidCount = 0, dueCount = 0, paidAmt = 0, dueAmt = 0;
+
+  state.rooms.forEach(r => {
+    const t = calcTotal(r);
+    if (t !== null) {
+      totalAll += t;
+      totalRent += parseFloat(r.rent) || 0;
+      totalElec += calcElec(r) || 0;
+      totalUnits += calcUnits(r) || 0;
+      if (r.status === 'paid') { paidCount++; paidAmt += t; }
+      if (r.status === 'due') { dueCount++; dueAmt += t; }
+    }
+  });
+
+  document.getElementById('sumTotal').textContent = fmt(totalAll);
+  document.getElementById('sumRooms').textContent = `${state.rooms.length} rooms`;
+  document.getElementById('sumRent').textContent = fmt(totalRent);
+  document.getElementById('sumElec').textContent = fmt(totalElec);
+  document.getElementById('sumUnits').textContent = `${totalUnits.toFixed(1)} units used`;
+  document.getElementById('sumPaid').textContent = paidCount;
+  document.getElementById('sumPaidAmt').textContent = `${fmt(paidAmt)} collected`;
+  document.getElementById('sumDue').textContent = dueCount;
+  document.getElementById('sumDueAmt').textContent = `${fmt(dueAmt)} pending`;
+}
+
+// ── EVENTS ─────────────────────────────────────────────────────
+grid.addEventListener('input', (e) => {
+  const id = e.target.dataset.id;
+  const field = e.target.dataset.field;
+  if (!id || !field) return;
+  const room = state.rooms.find(r => r.id == id);
+  if (!room) return;
+  room[field] = e.target.value;
+
+  // Live update results
+  const units = calcUnits(room);
+  const elec = calcElec(room);
+  const total = calcTotal(room);
+  const uEl = document.getElementById(`r-units-${id}`);
+  const eEl = document.getElementById(`r-elec-${id}`);
+  const tEl = document.getElementById(`r-total-${id}`);
+  if (uEl) uEl.textContent = units !== null ? units : '—';
+  if (eEl) eEl.textContent = elec !== null ? fmt(elec) : '—';
+  if (tEl) tEl.textContent = total !== null ? fmt(total) : '—';
+
+  updateSummary();
+  saveState();
+});
+
+grid.addEventListener('click', (e) => {
+  // Status badge cycle
+  const badge = e.target.closest('.status-badge');
+  if (badge) {
+    const id = badge.dataset.id;
+    const room = state.rooms.find(r => r.id == id);
+    if (!room) return;
+    const cycle = {none:'paid', paid:'due', due:'none'};
+    room.status = cycle[room.status] || 'none';
+    saveState();
+    renderRooms();
+    return;
+  }
+  // Delete room
+  const delBtn = e.target.closest('[data-del]');
+  if (delBtn) {
+    const id = parseInt(delBtn.dataset.del);
+    if (state.rooms.length <= 1) { toast('Need at least 1 room', 'error'); return; }
+    state.rooms = state.rooms.filter(r => r.id !== id);
+    saveState();
+    renderRooms();
+    toast('Room removed');
+    return;
+  }
+});
+
+// Settings changes
+rateInput.addEventListener('input', () => {
+  state.rate = parseFloat(rateInput.value) || 9;
+  saveState();
+  renderRooms();
+});
+serviceInput.addEventListener('input', () => {
+  state.serviceGlobal = parseFloat(serviceInput.value) || 0;
+  saveState();
+  renderRooms();
+});
+monthSelect.addEventListener('change', () => {
+  state.month = monthSelect.options[monthSelect.selectedIndex].text;
+  saveState();
+});
+
+// Add room
+document.getElementById('addRoomBtn').addEventListener('click', () => {
+  state.rooms.push(defaultRoom(state.rooms.length));
+  saveState();
+  renderRooms();
+  setTimeout(() => grid.lastElementChild?.scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
+  toast('New room added ✓');
+});
+
+// Calculate all (saves history)
+document.getElementById('calcAllBtn').addEventListener('click', () => {
+  const month = monthSelect.options[monthSelect.selectedIndex].text;
+  let count = 0;
+  state.rooms.forEach(room => {
+    const t = calcTotal(room);
+    if (t !== null) {
+      room.history = room.history || [];
+      // avoid duplicate for same month
+      const exists = room.history.find(h => h.month === month);
+      if (!exists) {
+        room.history.push({ month, units: calcUnits(room), elec: calcElec(room), total: t });
+        if (room.history.length > 6) room.history.shift();
+      }
+      count++;
+    }
+  });
+  saveState();
+  renderRooms();
+  toast(`Calculated ${count} rooms ✓`, 'success');
+});
+
+// Print
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+// Export PDF (open print dialog in PDF mode)
+document.getElementById('exportBtn').addEventListener('click', () => {
+  toast('Opening print/PDF dialog…');
+  setTimeout(() => window.print(), 300);
+});
+
+// Theme toggle
+themeBtn.addEventListener('click', () => {
+  const isLight = document.body.getAttribute('data-theme') === 'light';
+  const newTheme = isLight ? 'dark' : 'light';
+  document.body.setAttribute('data-theme', newTheme);
+  themeBtn.textContent = newTheme === 'light' ? '🌙' : '☀️';
+  state.theme = newTheme;
+  saveState();
+});
+
+// Clear modal
+document.getElementById('clearAllBtn').addEventListener('click', () => {
+  document.getElementById('clearModal').classList.add('show');
+});
+document.getElementById('clearCancel').addEventListener('click', () => {
+  document.getElementById('clearModal').classList.remove('show');
+});
+document.getElementById('clearConfirm').addEventListener('click', () => {
+  state.rooms = Array.from({length: 8}, (_, i) => defaultRoom(i));
+  state.rate = 9;
+  state.serviceGlobal = 0;
+  rateInput.value = 9;
+  serviceInput.value = 0;
+  saveState();
+  renderRooms();
+  document.getElementById('clearModal').classList.remove('show');
+  toast('All data cleared');
+});
+
+// Toast utility
+function toast(msg, type = '') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span> ${msg}`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+renderRooms();
+</script>
+</body>
+</html>
